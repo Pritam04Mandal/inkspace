@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<title>Inkspace — Pen Tablet Whiteboard</title>
+<meta name="description" content="A pressure-sensitive infinite whiteboard built for pen tablets.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ───────────────── top bar ───────────────── -->
+  <header id="topbar">
+    <div class="tb-group">
+      <button class="icon-btn" id="btn-menu" title="Boards (M)" aria-label="Boards">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <input id="board-name" class="board-name" value="Untitled board" spellcheck="false" aria-label="Board name">
+    </div>
+
+    <div class="tb-group tb-center">
+      <button class="icon-btn" id="btn-undo" title="Undo (⌘Z)" aria-label="Undo" disabled>
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-redo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>
+        <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+      </button>
+      <span class="sep"></span>
+      <button class="icon-btn" id="btn-pen-only" title="Palm rejection — ignore finger touches for drawing" aria-label="Palm rejection" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 11V6.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 8-6.5 8S5 17.5 5 14v-2.5a1.5 1.5 0 0 1 3 0"/><path d="m4 4 16 16" class="slash"/></svg>
+      </button>
+      <span class="status" id="pen-status" title="Input device detected">waiting for input</span>
+    </div>
+
+    <div class="tb-group tb-right">
+      <button class="btn ghost" id="btn-export" title="Export (⌘E)">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+        <span>Export</span>
+      </button>
+      <button class="btn primary" id="btn-open" title="Open a .board file (⌘O)">
+        <svg viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
+        <span>Open file</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ───────────────── tool rail ───────────────── -->
+  <nav id="rail" aria-label="Tools">
+    <button class="tool" data-tool="pen" title="Pen (P)" aria-label="Pen"><svg viewBox="0 0 24 24"><path d="m3 21 3.6-.9L20 6.7a2.1 2.1 0 0 0-3-3L3.9 17.4Z"/><path d="m15.5 5.5 3 3"/></svg></button>
+    <button class="tool" data-tool="highlighter" title="Highlighter (H)" aria-label="Highlighter"><svg viewBox="0 0 24 24"><path d="m5 16-2 5 5-2L19 8l-3-3Z"/><path d="m15 6 3 3"/></svg></button>
+    <button class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="m15 4 5 5-9 9H6l-2.5-2.5Z"/><path d="m9 10 5 5"/><path d="M11 18h9"/></svg></button>
+    <button class="tool" data-tool="select" title="Select &amp; move (V)" aria-label="Select"><svg viewBox="0 0 24 24"><path d="m4 3 7 17 2.4-6.6L20 11Z"/></svg></button>
+    <span class="rail-sep"></span>
+    <button class="tool" data-tool="line" title="Line (L)" aria-label="Line"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/></svg></button>
+    <button class="tool" data-tool="arrow" title="Arrow (A)" aria-label="Arrow"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M20 10.5V4h-6.5"/></svg></button>
+    <button class="tool" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2"/></svg></button>
+    <button class="tool" data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.2" ry="6.8"/></svg></button>
+    <button class="tool" data-tool="text" title="Text (T)" aria-label="Text"><svg viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5"/><path d="M12 5v14"/><path d="M9 19h6"/></svg></button>
+    <button class="tool" data-tool="image" title="Place image (I)" aria-label="Image"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 5 4 2.5-2L20 18"/></svg></button>
+    <span class="rail-sep"></span>
+    <button class="tool" data-tool="pan" title="Pan — or hold Space / middle-drag" aria-label="Pan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg></button>
+  </nav>
+
+  <!-- ───────────────── canvas stack ───────────────── -->
+  <main id="stage">
+    <canvas id="c-static"></canvas>
+    <canvas id="c-live"></canvas>
+    <div id="text-layer"></div>
+    <div id="cursor-ring" hidden></div>
+    <div id="drop-hint"><span>Drop an image or a <b>.board</b> file</span></div>
+  </main>
+
+  <!-- ───────────────── properties dock ───────────────── -->
+  <aside id="props" aria-label="Tool properties">
+    <div class="swatches" id="swatches"></div>
+    <label class="field">
+      <span>Size</span>
+      <input type="range" id="size" min="1" max="72" step="1" value="4">
+      <output id="size-out">4</output>
+    </label>
+    <label class="field" id="field-pressure">
+      <span>Pressure</span>
+      <input type="range" id="pressure" min="0" max="100" step="5" value="70">
+      <output id="pressure-out">70%</output>
+    </label>
+    <div class="field inline" id="field-fill">
+      <label class="chk"><input type="checkbox" id="opt-fill"><span>Fill shape</span></label>
+    </div>
+    <div class="field inline" id="field-smooth">
+      <label class="chk"><input type="checkbox" id="opt-smooth" checked><span>Smoothing</span></label>
+    </div>
+  </aside>
+
+  <!-- ───────────────── bottom bar ───────────────── -->
+  <footer id="bottombar">
+    <div class="cluster">
+      <button class="icon-btn sm" id="btn-zoom-out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="zoom-val" id="zoom-val" title="Reset to 100%">100%</button>
+      <button class="icon-btn sm" id="btn-zoom-in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon-btn sm" id="btn-fit" title="Fit board to screen (⇧1)" aria-label="Fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
+    </div>
+
+    <div class="cluster bg-picker" id="bg-picker" role="group" aria-label="Background">
+      <button data-bg="blank">Blank</button>
+      <button data-bg="grid">Grid</button>
+      <button data-bg="dots">Dots</button>
+      <button data-bg="ruled">Ruled</button>
+    </div>
+
+    <div class="cluster">
+      <span id="savestate" class="status">ready</span>
+      <button class="icon-btn sm" id="btn-theme" title="Light / dark" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a8.5 8.5 0 0 0 11 11Z"/></svg></button>
+    </div>
+  </footer>
+
+  <!-- ───────────────── panels ───────────────── -->
+  <div id="scrim" hidden></div>
+
+  <section id="drawer" class="panel" hidden aria-label="Boards">
+    <header>
+      <h2>Boards</h2>
+      <button class="icon-btn sm" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+    </header>
+    <div class="panel-actions">
+      <button class="btn primary" id="btn-new">New board</button>
+      <button class="btn ghost" id="btn-import">Open .board file</button>
+    </div>
+    <ul id="board-list" class="board-list"></ul>
+    <footer class="panel-foot">
+      <button class="btn ghost danger" id="btn-clear">Clear this board</button>
+    </footer>
+  </section>
+
+  <section id="export-sheet" class="panel sheet" hidden aria-label="Export">
+    <header><h2>Export</h2><button class="icon-btn sm" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></svg></button></header>
+    <div class="rows">
+      <button class="row" data-export="board"><b>.board file</b><small>Complete editable copy — drop it back in here to resume anywhere</small></button>
+      <button class="row" data-export="png"><b>PNG image</b><small>Flattened bitmap at 2× resolution, with background</small></button>
+      <button class="row" data-export="png-transparent"><b>PNG, transparent</b><small>No background — drops cleanly into notes and slides</small></button>
+      <button class="row" data-export="svg"><b>SVG vector</b><small>Scales infinitely; opens in Illustrator, Figma, Inkscape</small></button>
+    </div>
+  </section>
+
+  <section id="help-sheet" class="panel sheet" hidden aria-label="Keyboard shortcuts">
+    <header><h2>Shortcuts</h2><button class="icon-btn sm" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></svg></button></header>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <div id="toasts" aria-live="polite"></div>
+</div>
+
+<input type="file" id="file-input" accept=".board,application/json" hidden>
+<input type="file" id="image-input" accept="image/*" hidden>
+
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>

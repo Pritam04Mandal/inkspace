@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1e24"/>
+      <stop offset="1" stop-color="#0c0d10"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#7f9bff"/>
+      <stop offset="1" stop-color="#3b63f6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#paper)"/>
+
+  <!-- grid, echoing the board background -->
+  <g stroke="#2a2f38" stroke-width="3">
+    <path d="M128 96V416M256 96V416M384 96V416M96 128H416M96 256H416M96 384H416"/>
+  </g>
+
+  <!-- a pressure-varying stroke: thin entry, heavy middle, thin exit -->
+  <path d="M112 352c34-6 52-30 70-72" stroke="url(#ink)" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M182 280c22-52 48-104 86-132" stroke="url(#ink)" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M268 148c30-22 58-14 64 18 7 36-18 74-54 118" stroke="url(#ink)" stroke-width="38" fill="none" stroke-linecap="round"/>
+  <path d="M278 284c30-30 70-44 116-38" stroke="url(#ink)" stroke-width="16" fill="none" stroke-linecap="round"/>
+</svg>
