@@ -2,7 +2,7 @@
    HTML is network-first so a new deploy is picked up on the next load;
    everything else is cache-first for instant starts. Bump CACHE on release. */
 
-const CACHE = 'inkspace-v1';
+const CACHE = 'inkspace-v2';
 const SHELL = [
   './',
   'index.html',

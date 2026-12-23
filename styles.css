@@ -32,6 +32,11 @@ body{
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round;display:block}
 button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer}
+
+/* The [hidden] rule lives in the UA stylesheet, so any author `display`
+   declaration silently outranks it. Restate it here, in author origin, so
+   toggling the attribute actually hides the element. */
+[hidden]{display:none!important}
 input,output{font:inherit;color:inherit}
 
 /* ═══════════════ app frame ═══════════════ */
@@ -288,7 +293,6 @@ input,output{font:inherit;color:inherit}
     position:fixed;right:8px;bottom:52px;width:200px;border:1px solid var(--line);
     border-radius:var(--r);box-shadow:var(--shadow-lg);max-height:60vh;z-index:7;
   }
-  #props[hidden]{display:none}
   #app{grid-template-columns:auto 1fr 0}
 }
 @media (max-width:620px){
